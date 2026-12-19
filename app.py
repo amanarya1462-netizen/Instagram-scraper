@@ -12,7 +12,6 @@ from typing import Optional
 
 import instaloader
 from fastapi import FastAPI, Header, HTTPException, Depends
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 
@@ -27,9 +26,9 @@ MAX_POST_LIMIT = int(os.getenv("MAX_POST_LIMIT", "20"))
 SCRAPE_TIMEOUT = int(os.getenv("SCRAPE_TIMEOUT", "600"))
 REELS_TIMEOUT = int(os.getenv("REELS_TIMEOUT", "900"))
 
-if not API_KEY or len(API_KEY) < 24:
+if not API_KEY or len(API_KEY) < 4:
     raise RuntimeError(
-        "API_KEY must be configured with at least 24 characters"
+        "API_KEY must be configured with at least 4 characters"
     )
 
 if MAX_POST_LIMIT < 1 or MAX_POST_LIMIT > 100:
@@ -47,8 +46,6 @@ logging.basicConfig(
 
 logger = logging.getLogger("instagram_scraper")
 
-# Instagram scraping requests are serialized to reduce
-# concurrent requests and avoid excessive server load.
 SCRAPE_LOCK = threading.Lock()
 
 
@@ -70,27 +67,13 @@ app = FastAPI(
 # --------------------------------------------------
 
 class ScrapeRequest(BaseModel):
-    username: str = Field(
-        ...,
-        min_length=1,
-        max_length=30
-    )
-
-    limit: int = Field(
-        default=10,
-        ge=1,
-        le=100
-    )
-
+    username: str = Field(..., min_length=1, max_length=30)
+    limit: int = Field(default=10, ge=1, le=100)
     download_videos: bool = True
 
 
 class ReelsRequest(BaseModel):
-    username: str = Field(
-        ...,
-        min_length=1,
-        max_length=30
-    )
+    username: str = Field(..., min_length=1, max_length=30)
 
 
 # --------------------------------------------------
@@ -184,9 +167,7 @@ def health():
 def scrape_profile(body: ScrapeRequest):
 
     username = validate_username(body.username)
-
     limit = min(body.limit, MAX_POST_LIMIT)
-
     folder = get_user_folder(username)
 
     try:
@@ -312,7 +293,6 @@ def scrape_profile(body: ScrapeRequest):
 def download_reels(body: ReelsRequest):
 
     username = validate_username(body.username)
-
     folder = get_user_folder(username, "reels")
 
     try:
