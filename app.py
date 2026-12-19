@@ -23,5 +23,5 @@ class ScrapeRequest(BaseModel):
 
 
 def authorize(key):
-    if not API_KEY or not key or not—
+    if not API_KEY or not key or not-
   
